@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 윤쩡 🩷</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+:root {
+  --sky: #B8D8E8;
+  --sky2: #C8E4F0;
+  --cream: #F5F0E8;
+  --pink: #1A6FFF;
+  --pink2: #4D91FF;
+  --imessage-blue: #007AFF;
+  --imessage-bg: #F2F2F7;
+  --dark: #1A1A2E;
+  --gray: #8E8E93;
+  --card-radius: 20px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: #F7F7F7;
+  color: var(--dark);
+  font-family: -apple-system, 'Noto Sans KR', sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== REVEAL ===== */
+.reveal { opacity:0; transform:translateY(28px); transition:opacity 0.8s cubic-bezier(0.4,0,0.2,1), transform 0.8s cubic-bezier(0.4,0,0.2,1); }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-d1 { transition-delay:.12s; }
+.reveal-d2 { transition-delay:.24s; }
+.reveal-d3 { transition-delay:.38s; }
+
+/* ===== LOCK SCREEN ===== */
+#lock-screen {
+  position:fixed; inset:0; z-index:1000;
+  background: linear-gradient(160deg, #8FA8C0 0%, #6A8BA8 40%, #4A6B88 100%);
+  display:flex; flex-direction:column;
+  overflow:hidden;
+  cursor:pointer;
+}
+.lock-wallpaper {
+  position:absolute; inset:0;
+  background: linear-gradient(160deg, #8FA8C0 0%, #6A8BA8 40%, #4A6B88 100%);
+  pointer-events:none;
+}
+.lock-wallpaper::after {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at 30% 60%, rgba(255,255,255,0.08) 0%, transparent 60%);
+}
+.lock-status {
+  position:relative; z-index:2;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:14px 20px 0;
+  font-size:15px; font-weight:600; color:white;
+}
+.lock-time-wrap {
+  position:relative; z-index:2;
+  text-align:center; padding:16px 0 8px;
+}
+.lock-time {
+  font-size:clamp(64px,18vw,86px); font-weight:200; color:white; line-height:1;
+  letter-spacing:-2px;
+}
+.lock-date {
+  font-size:16px; color:rgba(255,255,255,0.9); margin-top:4px; font-weight:400;
+}
+.lock-notifs {
+  position:relative; z-index:2;
+  flex:1; padding:16px 16px 0; display:flex; flex-direction:column; gap:10px;
+  overflow:hidden;
+}
+.lock-notif {
+  background:rgba(255,255,255,0.28);
+  backdrop-filter:blur(20px) saturate(1.5);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);
+  border-radius:16px; padding:12px 16px;
+  display:flex; align-items:center; gap:10px;
+  opacity:0; transform:translateY(-20px);
+  transition:opacity 0.4s ease, transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+  border:1px solid rgba(255,255,255,0.2);
+}
+.lock-notif.show { opacity:1; transform:translateY(0); }
+.ln-icon {
+  width:36px; height:36px; border-radius:9px;
+  background:linear-gradient(135deg,#34C759,#30B050);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+}
+.ln-body { flex:1; min-width:0; }
+.ln-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; }
+.ln-app { font-size:12px; font-weight:700; color:white; letter-spacing:0.5px; text-transform:uppercase; }
+.ln-time { font-size:11px; color:rgba(255,255,255,0.7); }
+.ln-title { font-size:14px; font-weight:600; color:white; margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ln-msg { font-size:13px; color:rgba(255,255,255,0.8); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.lock-bottom {
+  position:relative; z-index:2;
+  padding:16px 24px 36px;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+.lock-hint {
+  font-size:13px; color:rgba(255,255,255,0.7);
+  display:flex; align-items:center; gap:6px;
+  animation:lockPulse 2s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes lockPulse { 0%,100%{opacity:0.7} 50%{opacity:1} }
+.lock-swipe-bar { width:134px; height:5px; background:rgba(255,255,255,0.5); border-radius:3px; }
+
+/* ===== IMESSAGE SCREEN ===== */
+#imessage-screen {
+  position:fixed; inset:0; z-index:900;
+  background:var(--imessage-bg);
+  display:flex; flex-direction:column;
+  transform:translateY(100%);
+  transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+#imessage-screen.open { transform:translateY(0); }
+#imessage-screen.exit { transform:translateY(-100%); transition:transform 0.4s ease; }
+
+/* iMessage nav bar */
+.im-nav {
+  background:rgba(242,242,247,0.92);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(0,0,0,0.1);
+  padding:0 16px;
+  display:flex; align-items:center; gap:12px;
+  flex-shrink:0;
+}
+.im-status-bar {
+  background:rgba(242,242,247,0.92);
+  padding:14px 20px 4px;
+  display:flex; justify-content:space-between;
+  font-size:15px; font-weight:600; color:var(--dark);
+  flex-shrink:0;
+}
+.im-back { font-size:17px; color:var(--imessage-blue); display:flex; align-items:center; gap:2px; padding:10px 0; cursor:pointer; }
+.im-profile-wrap { flex:1; display:flex; flex-direction:column; align-items:center; padding:6px 0 10px; cursor:pointer; }
+.im-avatar { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#FF4757,#FF6B7A); display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:2px; overflow:hidden; }
+.im-avatar img { width:100%; height:100%; object-fit:cover; }
+.im-name { font-size:13px; font-weight:600; color:var(--dark); }
+.im-status-dot { font-size:11px; color:var(--gray); }
+.im-more { font-size:22px; color:var(--imessage-blue); padding:10px 0; }
+
+/* message list */
+.im-messages {
+  flex:1; overflow-y:auto; padding:16px 16px 8px;
+  display:flex; flex-direction:column; gap:4px;
+  scroll-behavior:smooth;
+}
+.im-date-label {
+  text-align:center; font-size:12px; color:var(--gray);
+  margin:8px 0 4px; font-weight:500;
+}
+.im-msg-row { display:flex; align-items:flex-end; gap:6px; }
+.im-msg-row.sent { flex-direction:row; }
+.im-bubble {
+  max-width:72%; padding:10px 14px;
+  border-radius:18px; font-size:16px; line-height:1.5;
+  opacity:0; transform:translateY(12px) scale(0.95);
+  transition:opacity 0.35s ease, transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  word-break:break-word;
+}
+.im-bubble.show { opacity:1; transform:translateY(0) scale(1); }
+.im-bubble.sent {
+  background:var(--imessage-blue); color:white;
+  border-bottom-left-radius:4px;
+  border-bottom-right-radius:18px;
+}
+.im-bubble.received {
+  background:white; color:var(--dark);
+  border-bottom-left-radius:4px;
+  box-shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+.im-bubble.big-msg {
+  font-size:32px; line-height:1.2;
+  padding:12px 16px; background:transparent;
+  box-shadow:none;
+}
+.im-bubble.big-msg.sent { color:var(--dark); }
+
+/* typing indicator */
+.typing-bubble {
+  background:white; border-radius:18px; border-bottom-left-radius:4px;
+  padding:12px 16px; display:flex; gap:4px; align-items:center;
+  opacity:0; transform:translateY(8px);
+  transition:opacity 0.3s ease, transform 0.3s ease;
+  box-shadow:0 1px 4px rgba(0,0,0,0.08);
+}
+.typing-bubble.show { opacity:1; transform:translateY(0); }
+.typing-dot { width:8px; height:8px; border-radius:50%; background:var(--gray); animation:typingBounce 1.2s ease-in-out infinite; }
+.typing-dot:nth-child(2) { animation-delay:0.2s; }
+.typing-dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes typingBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+.im-read { text-align:left; font-size:11px; color:var(--gray); padding-left:4px; margin-top:1px; }
+
+/* input bar */
+.im-input-bar {
+  background:rgba(242,242,247,0.95);
+  backdrop-filter:blur(20px);
+  border-top:1px solid rgba(0,0,0,0.1);
+  padding:8px 16px 28px;
+  display:flex; align-items:center; gap:8px;
+}
+.im-input-field {
+  flex:1; background:white; border-radius:20px;
+  padding:8px 14px; font-size:16px; color:var(--dark);
+  border:none; outline:none;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.1);
+  font-family:-apple-system,'Noto Sans KR',sans-serif;
+}
+.im-send-btn {
+  width:32px; height:32px; background:var(--imessage-blue); border:none;
+  border-radius:50%; color:white; font-size:16px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  transition:transform 0.15s;
+}
+.im-send-btn:active { transform:scale(0.92); }
+
+/* proceed button */
+.im-proceed {
+  margin:12px 16px 0;
+  background:var(--imessage-blue); color:white; border:none;
+  width:calc(100% - 32px); padding:14px;
+  border-radius:14px; font-family:-apple-system,'Noto Sans KR',sans-serif;
+  font-size:15px; font-weight:600; cursor:pointer;
+  transition:opacity 0.2s, transform 0.15s;
+  display:none;
+}
+.im-proceed.show { display:block; }
+.im-proceed:active { transform:scale(0.98); opacity:0.85; }
+
+/* ===== MAIN PAGE ===== */
+#main-content { opacity:0; transition:opacity 0.6s ease; }
+#main-content.show { opacity:1; }
+
+.page-wrap { max-width:480px; margin:0 auto; padding:24px 16px 120px; }
+
+/* fixed nav */
+.fixed-nav { position:fixed; top:0; left:0; right:0; z-index:100; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; opacity:0; transition:opacity 0.5s; pointer-events:none; }
+.fixed-nav.show { opacity:1; pointer-events:all; }
+.nav-pill { background:white; border-radius:999px; padding:8px 18px; font-size:12px; font-weight:700; color:var(--dark); box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+.nav-date-pill { background:white; border-radius:999px; padding:8px 14px; font-size:11px; letter-spacing:2px; color:var(--gray); box-shadow:0 4px 16px rgba(0,0,0,0.08); }
+
+/* card base */
+.card { background:white; border-radius:var(--card-radius); overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.07); margin-bottom:14px; transition:transform 0.3s ease, box-shadow 0.3s ease; }
+.card:hover { transform:translateY(-3px); box-shadow:0 10px 36px rgba(0,0,0,0.11); }
+
+/* hero card */
+.hero-card { margin-bottom:14px; }
+.hero-photo { position:relative; overflow:hidden; }
+.hero-photo img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; transition:transform 0.5s ease; }
+.hero-card:hover .hero-photo img { transform:scale(1.04); }
+.hero-photo-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(26,26,46,0.6) 0%,transparent 50%); }
+.hero-photo-tag { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:white; border-radius:999px; padding:5px 18px; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,0.12); }
+.hero-body { padding:22px 22px 26px; }
+.hero-tag { font-size:10px; letter-spacing:5px; text-transform:uppercase; color:var(--pink); font-weight:700; margin-bottom:8px; }
+.hero-title { font-family:'Noto Sans KR',sans-serif; font-size:clamp(28px,7vw,40px); font-weight:900; line-height:1.2; color:var(--dark); margin-bottom:8px; }
+.hero-title em { color:var(--pink); }
+.hero-desc { font-size:14px; color:var(--gray); line-height:1.8; margin-bottom:18px; }
+.hero-btn { width:100%; background:var(--pink); color:white; border:none; padding:15px; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; transition:background 0.2s, transform 0.15s; letter-spacing:2px; }
+.hero-btn:hover { background:var(--pink2); }
+.hero-btn:active { transform:scale(0.98); }
+
+/* letter card */
+.letter-card-full { margin-bottom:14px; border-radius:var(--card-radius); overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.07); }
+.lcf-top { background:#1A6FFF; padding:18px 22px 14px; }
+.lcf-from { font-size:10px; letter-spacing:5px; text-transform:uppercase; color:rgba(255,255,255,0.7); margin-bottom:3px; }
+.lcf-title { font-family:'Bebas Neue',sans-serif; font-size:32px; color:white; line-height:1; }
+.lcf-body { background:white; padding:20px 22px 24px; }
+.lcf-line { font-size:15px; line-height:2; color:#444; display:block; }
+.lcf-line em { color:var(--pink); font-style:normal; font-weight:700; }
+.lcf-sig { margin-top:16px; padding-top:14px; border-top:1px solid #f0f0f0; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gray); }
+
+/* wish cards */
+.sc-header { padding:18px 22px 0; display:flex; justify-content:space-between; align-items:center; }
+.sc-tag { font-size:10px; letter-spacing:5px; text-transform:uppercase; color:var(--pink); font-weight:700; }
+.sc-num { font-family:'Bebas Neue',sans-serif; font-size:28px; color:rgba(0,0,0,0.06); }
+.sc-body { padding:12px 14px 14px; }
+.wish-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.wish-mini { background:#F7F7F7; border-radius:16px; padding:18px 14px; cursor:pointer; position:relative; overflow:hidden; transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s; }
+.wish-mini:hover { transform:translateY(-5px) scale(1.02); box-shadow:0 10px 28px rgba(255,71,87,0.18); }
+.wish-mini:hover .wm-popup { opacity:1; transform:translateY(0); }
+.wish-mini:hover .wm-icon { transform:scale(1.25) rotate(-8deg); }
+.wm-num { font-size:9px; letter-spacing:4px; color:var(--gray); margin-bottom:8px; }
+.wm-icon { font-size:26px; display:block; margin-bottom:6px; transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+.wm-title { font-size:13px; font-weight:700; color:var(--dark); margin-bottom:2px; }
+.wm-sub { font-size:11px; color:var(--gray); }
+.wm-popup { position:absolute; bottom:0; left:0; right:0; background:var(--pink); color:white; padding:9px 12px; font-size:12px; font-weight:600; opacity:0; transform:translateY(100%); transition:opacity 0.3s, transform 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+
+/* profile */
+.profile-card-full { margin-bottom:14px; border-radius:var(--card-radius); overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.07); background:white; }
+.pf-photo { width:100%; aspect-ratio:4/5; object-fit:cover; display:block; transition:transform 0.5s ease; }
+.profile-card-full:hover .pf-photo { transform:scale(1.03); }
+.pf-overflow { overflow:hidden; }
+.pf-body { padding:18px 22px 22px; }
+.pf-name { font-family:'Bebas Neue',sans-serif; font-size:44px; color:var(--dark); line-height:0.9; margin-bottom:4px; }
+.pf-handle { font-size:12px; color:var(--pink); letter-spacing:2px; font-weight:700; margin-bottom:10px; }
+.pf-bio { font-size:14px; color:#555; line-height:1.9; }
+
+/* info row */
+.info-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.info-mini { background:white; border-radius:16px; padding:18px 14px; box-shadow:0 4px 14px rgba(0,0,0,0.07); transition:transform 0.3s, box-shadow 0.3s; }
+.info-mini:hover { transform:translateY(-4px); box-shadow:0 10px 24px rgba(255,71,87,0.14); }
+.im-tag2 { font-size:9px; letter-spacing:4px; text-transform:uppercase; color:var(--pink); font-weight:700; margin-bottom:8px; }
+.im-main { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--dark); margin-bottom:2px; }
+.im-sub { font-size:11px; color:var(--gray); margin-bottom:6px; }
+.im-desc { font-size:12px; color:#666; line-height:1.5; }
+
+/* mbti */
+.mbti-card { margin-bottom:14px; border-radius:var(--card-radius); overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.07); }
+.mbti-trigger { padding:28px 22px; text-align:center; cursor:pointer; background:linear-gradient(135deg, #F2F2F7, #FAFAFA); transition:background 0.3s; }
+.mbti-trigger:hover { background:linear-gradient(135deg, #E8E8ED, #F2F2F7); }
+.mbti-val { font-family:'Bebas Neue',sans-serif; font-size:72px; color:var(--dark); line-height:1; transition:color 0.4s; }
+.mbti-val.on { color:var(--pink); }
+.mbti-cta { font-size:11px; letter-spacing:4px; text-transform:uppercase; color:var(--gray); margin-top:6px; }
+.mbti-detail { display:none; padding:20px 22px 24px; background:white; border-top:1px solid #f0f0f0; }
+.mbti-bar-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.mbl { font-size:12px; font-weight:900; color:var(--pink); width:16px; }
+.mbbg { flex:1; height:3px; background:#f0f0f0; border-radius:99px; position:relative; }
+.mbfill { position:absolute; top:0; left:0; height:100%; background:var(--pink); border-radius:99px; transition:width 1.2s cubic-bezier(0.4,0,0.2,1); }
+.mbti-note { font-size:13px; color:var(--gray); line-height:1.7; margin-top:14px; }
+
+/* likes */
+.likes-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+.like-mini { background:white; border-radius:14px; padding:18px 10px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,0.07); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+.like-mini:hover { transform:translateY(-6px); }
+.like-mini:hover .li-icon { transform:scale(1.3) rotate(-10deg); }
+.li-icon { font-size:24px; display:block; margin-bottom:7px; transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+.li-name { font-size:11px; font-weight:700; color:var(--dark); margin-bottom:2px; }
+.li-sub { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--pink); }
+
+/* photos */
+.photo-big { border-radius:var(--card-radius); overflow:hidden; margin-bottom:10px; cursor:pointer; box-shadow:0 4px 20px rgba(0,0,0,0.1); position:relative; }
+.photo-big img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; transition:transform 0.5s ease; }
+.photo-big:hover img { transform:scale(1.05); }
+.photo-big-label { position:absolute; bottom:14px; left:14px; background:white; border-radius:999px; padding:5px 14px; font-size:11px; font-weight:700; letter-spacing:2px; }
+.photo-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.photo-sm { border-radius:14px; overflow:hidden; cursor:pointer; box-shadow:0 3px 14px rgba(0,0,0,0.08); }
+.photo-sm img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; transition:transform 0.5s ease; }
+.photo-sm:hover img { transform:scale(1.06); }
+
+/* music */
+.music-card { background:var(--dark); border-radius:var(--card-radius); padding:22px; display:flex; align-items:center; gap:14px; margin-bottom:14px; box-shadow:0 4px 24px rgba(0,0,0,0.15); }
+.mc-play { width:46px; height:46px; background:var(--pink); border:none; border-radius:50%; color:white; font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:transform 0.2s; }
+.mc-play:hover { transform:scale(1.08); }
+.mc-info { flex:1; }
+.mc-title { font-size:14px; font-weight:700; color:white; margin-bottom:3px; }
+.mc-sub { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:9px; }
+.mc-bar { height:2px; background:rgba(255,255,255,0.12); border-radius:99px; position:relative; }
+.mc-fill { position:absolute; top:0; left:0; height:100%; width:0; background:var(--pink); border-radius:99px; transition:width 0.3s linear; }
+.mc-note { font-size:22px; flex-shrink:0; }
+
+/* candle */
+.candle-card { border-radius:var(--card-radius); overflow:hidden; margin-bottom:14px; background:var(--dark); min-height:55vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:52px 24px; text-align:center; position:relative; box-shadow:0 8px 40px rgba(0,0,0,0.2); }
+.candle-watermark { position:absolute; font-family:'Bebas Neue',sans-serif; font-size:clamp(100px,28vw,180px); color:rgba(255,71,87,0.04); pointer-events:none; user-select:none; white-space:nowrap; }
+.candle-tag { font-size:10px; letter-spacing:6px; text-transform:uppercase; color:var(--pink); margin-bottom:14px; position:relative; }
+.candle-heading { font-family:'Bebas Neue',sans-serif; font-size:clamp(28px,7vw,48px); color:white; line-height:1.1; margin-bottom:5px; position:relative; }
+.candle-heading em { color:var(--pink); }
+.candle-sub { font-size:12px; letter-spacing:3px; color:rgba(255,255,255,0.3); margin-bottom:44px; position:relative; }
+.candle-wrap { position:relative; display:flex; flex-direction:column; align-items:center; cursor:pointer; }
+.c-glow { position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,71,87,0.2) 0%,transparent 70%);top:-48px;left:50%;transform:translateX(-50%);animation:gP 2s ease-in-out infinite;pointer-events:none; }
+@keyframes gP { 0%,100%{opacity:1;transform:translateX(-50%) scale(1)} 50%{opacity:0.4;transform:translateX(-50%) scale(1.4)} }
+.c-fw { position:relative;width:20px;height:36px;margin-bottom:-2px;animation:fW 0.5s ease-in-out infinite alternate; }
+@keyframes fW { 0%{transform:rotate(-4deg) scaleX(0.95)} 100%{transform:rotate(4deg) scaleX(1.05)} }
+.c-flame { position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:18px;height:32px;background:linear-gradient(to top,#ff9500,#ffcc00 40%,#fff7aa 80%,white);border-radius:50% 50% 30% 30%/60% 60% 40% 40%;box-shadow:0 0 12px 5px rgba(255,180,0,0.35); }
+.c-fi { position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:8px;height:14px;background:rgba(255,255,255,0.55);border-radius:50% 50% 30% 30%/60% 60% 40% 40%; }
+.c-body { width:28px;height:84px;background:linear-gradient(180deg,#3a3a5a,#2a2a4a);border-radius:4px 4px 2px 2px; }
+.c-base { width:42px;height:6px;background:rgba(255,255,255,0.08);border-radius:2px 2px 4px 4px; }
+.smoke { position:absolute;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.15);pointer-events:none;animation:sR 1.5s ease-out forwards; }
+@keyframes sR { 0%{transform:translateY(0) scale(1);opacity:0.35} 100%{transform:translateY(-60px) translateX(var(--dx)) scale(2);opacity:0} }
+.wish-result { animation:fadeUp 0.8s ease forwards; position:relative; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.wish-star { font-size:50px; display:block; margin-bottom:14px; animation:wS 2s ease-in-out infinite; }
+@keyframes wS { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+.wish-msg { font-family:'Bebas Neue',sans-serif; font-size:clamp(26px,6vw,44px); color:white; line-height:1.15; }
+.wish-msg em { color:var(--pink); }
+.wish-msg span { font-family:'Noto Sans KR',sans-serif; font-size:13px; color:rgba(255,255,255,0.5); display:block; margin-top:10px; letter-spacing:2px; }
+
+/* rolling */
+.rolling-header { background:#1A6FFF; border-radius:var(--card-radius); padding:24px 22px; margin-bottom:10px; box-shadow:0 8px 28px rgba(255,71,87,0.28); }
+.rh-tag { font-size:10px; letter-spacing:5px; text-transform:uppercase; color:rgba(255,255,255,0.7); margin-bottom:6px; }
+.rh-count { font-family:'Noto Sans KR',sans-serif; font-size:clamp(20px,5vw,28px); font-weight:700; color:white; line-height:1.4; margin-bottom:3px; }
+.rh-sub { font-size:13px; color:rgba(255,255,255,0.7); }
+.share-bar { background:var(--dark); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:10px; margin-bottom:14px; box-shadow:0 4px 16px rgba(0,0,0,0.12); }
+.share-lbl { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,0.5); flex:1; }
+.share-btn { background:#1A6FFF; color:white; border:none; padding:9px 18px; border-radius:10px; font-size:11px; font-weight:700; letter-spacing:2px; cursor:pointer; transition:background 0.2s; }
+.share-btn:hover { background:#4D91FF; }
+.letter-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.letter-card-item { background:white; border-radius:14px; padding:22px 14px; text-align:center; cursor:pointer; position:relative; overflow:hidden; box-shadow:0 3px 14px rgba(0,0,0,0.07); transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s; }
+.letter-card-item:hover { transform:translateY(-5px); box-shadow:0 10px 28px rgba(255,71,87,0.18); }
+.letter-card-item:hover .lci-nick { color:var(--pink); }
+.lci-env { margin-bottom:10px; }
+.lci-nick { font-family:'Bebas Neue',sans-serif; font-size:20px; color:var(--dark); transition:color 0.2s; margin-bottom:3px; }
+.lci-date { font-size:10px; letter-spacing:2px; color:var(--gray); }
+.empty-card { background:white; border-radius:var(--card-radius); padding:44px 22px; text-align:center; box-shadow:0 4px 16px rgba(0,0,0,0.07); }
+.empty-card p { font-size:14px; color:var(--gray); line-height:1.9; }
+
+/* footer */
+.footer-card { background:var(--dark); border-radius:var(--card-radius); padding:36px 24px; text-align:center; margin-bottom:20px; box-shadow:0 4px 24px rgba(0,0,0,0.15); }
+.fc-title { font-family:'Bebas Neue',sans-serif; font-size:44px; color:white; margin-bottom:6px; }
+.fc-title em { color:var(--pink); }
+.fc-sub { font-size:11px; letter-spacing:4px; text-transform:uppercase; color:rgba(255,255,255,0.3); }
+
+/* modal */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:500; align-items:flex-end; justify-content:center; backdrop-filter:blur(4px); }
+.modal-overlay.open { display:flex; }
+.modal-box { background:white; width:100%; max-width:480px; border-radius:24px 24px 0 0; padding:28px 26px 44px; position:relative; animation:slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.modal-handle { width:36px; height:4px; background:#e0e0e0; border-radius:99px; margin:0 auto 22px; }
+.modal-tag { font-size:10px; letter-spacing:5px; text-transform:uppercase; color:var(--pink); margin-bottom:6px; }
+.modal-name { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--dark); margin-bottom:18px; }
+.modal-msg { font-size:16px; line-height:1.9; color:#444; border-top:1px solid #f0f0f0; padding-top:18px; margin-bottom:12px; }
+.modal-date { font-size:10px; letter-spacing:3px; color:var(--gray); }
+.modal-x { position:absolute; top:18px; right:18px; background:#f5f5f5; border:none; width:30px; height:30px; border-radius:50%; font-size:13px; color:#666; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+
+/* lightbox */
+#lightbox { position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:600; display:none; align-items:center; justify-content:center; padding:20px; }
+#lightbox.open { display:flex; }
+#lightbox img { max-width:100%; max-height:90vh; border-radius:12px; display:block; }
+#lb-x { position:absolute; top:18px; right:20px; font-size:22px; color:rgba(255,255,255,0.5); cursor:pointer; background:none; border:none; }
+
+/* music bottom */
+.music-bottom { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:90; background:var(--dark); border-radius:999px; padding:10px 18px; display:none; align-items:center; gap:12px; box-shadow:0 8px 28px rgba(0,0,0,0.22); white-space:nowrap; }
+.music-bottom.show { display:flex; }
+.mb-play { width:30px; height:30px; background:var(--pink); border:none; border-radius:50%; color:white; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.mb-info { display:flex; flex-direction:column; gap:3px; }
+.mb-title { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,0.5); }
+.mb-bar { width:80px; height:2px; background:rgba(255,255,255,0.12); border-radius:99px; position:relative; }
+.mb-fill { position:absolute; top:0; left:0; height:100%; width:0; background:var(--pink); border-radius:99px; transition:width 0.3s linear; }
+
+/* confetti */
+.cp { position:fixed; pointer-events:none; z-index:9999; animation:cF linear forwards; }
+@keyframes cF { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(100vh) rotate(540deg);opacity:0} }
+</style>
+</head>
+<body>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button id="lb-x" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- ===== LOCK SCREEN ===== -->
+<div id="lock-screen" onclick="openImessage()">
+  <div class="lock-wallpaper"></div>
+  <div class="lock-status">
+    <span id="lock-time-small">9:41</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span>●●●</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+  <div class="lock-time-wrap">
+    <div class="lock-time" id="lock-time">9:41</div>
+    <div class="lock-date" id="lock-date">Sunday, March 23</div>
+  </div>
+  <div class="lock-notifs" id="lock-notifs">
+    <!-- notifications added by JS -->
+  </div>
+  <div class="lock-bottom">
+    <div class="lock-hint">탭해서 열기 👆</div>
+    <div class="lock-swipe-bar"></div>
+  </div>
+</div>
+
+<!-- ===== IMESSAGE SCREEN ===== -->
+<div id="imessage-screen">
+  <div class="im-status-bar">
+    <span id="im-time">9:41</span>
+    <div style="display:flex;gap:6px;font-size:13px">●●● 📶 🔋</div>
+  </div>
+  <div class="im-nav">
+    <div class="im-back" onclick="backToLock()">‹ Messages</div>
+    <div class="im-profile-wrap">
+      <div class="im-avatar">
+        <img src="https://res.cloudinary.com/dpvcmcpc2/image/upload/v1773446122/KakaoTalk_20260314_083853325_zffpr0.jpg" alt="">
+      </div>
+      <div class="im-name">윤쩡 언니</div>
+      <div class="im-status-dot">iMessage</div>
+    </div>
+    <div class="im-more">⋯</div>
+  </div>
+
+  <div class="im-messages" id="im-messages">
+    <div class="im-date-label">Today · March 23</div>
+    <!-- messages injected by JS -->
+  </div>
+
+  <div id="im-proceed" class="im-proceed" onclick="enterMain()">
+    🎉 생일 페이지 보러가기
+  </div>
+
+  <div class="im-input-bar">
+    <div class="im-input-field" style="color:#aaa">iMessage</div>
+    <button class="im-send-btn" style="background:#ccc">↑</button>
+  </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<div id="main-content">
+  <nav class="fixed-nav" id="fixed-nav">
+    <div class="nav-pill">윤쩡 언니 🩷</div>
+    <div class="nav-date-pill">Mar 23 · 2026</div>
+  </nav>
+
+  <div class="page-wrap">
+
+    <!-- HERO -->
+    <div class="hero-card card reveal">
+      <div class="hero-photo">
+        <img src="https://res.cloudinary.com/dpvcmcpc2/image/upload/v1773446122/KakaoTalk_20260314_085129921_os74yx.jpg" alt="">
+        <div class="hero-photo-overlay"></div>
+        <div class="hero-photo-tag">Happy Birthday 🩷</div>
+      </div>
+      <div class="hero-body">
+        <div class="hero-tag">From 동생</div>
+        <div class="hero-title" id="typing-title" style="min-height:80px"><span style="display:block">시스타</span><span style="display:block;color:var(--blue)">윤쩡</span><span style="display:block">언니</span></div>
+        <div class="hero-desc" id="hero-desc" style="opacity:1">언니가 내 언니라서 너무 좋아 !!</div>
+        <!-- 카운트다운 -->
+        <div id="countdown-box" style="margin-bottom:14px;padding:12px 16px;background:#F2F2F7;border-radius:12px;font-size:13px;font-weight:600;color:var(--dark);text-align:center;line-height:1.5"></div>
+        <button class="hero-btn" onclick="launchConfetti()">🎉 &nbsp; Celebrate !!</button>
+      </div>
+    </div>
+
+    <!-- LETTER -->
+    <div class="letter-card-full reveal reveal-d1">
+      <div class="lcf-top">
+        <div class="lcf-from">FROM. 솔이</div>
+        <div class="lcf-title">생일 편지 🩷</div>
+      </div>
+      <div class="lcf-body">
+        <span class="lcf-line">언니, 생일 진심으로 축하해.</span>
+        <span class="lcf-line">늘 당연한 듯 곁에 있어줘서 고맙고,</span>
+        <span class="lcf-line">내가 힘들 때도 기쁠 때도 함께해줘서 <em>정말 든든해.</em></span>
+        <br>
+        <span class="lcf-line">언니가 웃으면 괜히 나도 기분이 좋아지고,</span>
+        <span class="lcf-line">언니가 잘 되면 내 일처럼 뿌듯해.</span>
+        <span class="lcf-line">오늘은 누구보다 언니가 <em>많이 웃었으면 좋겠어.</em></span>
+        <br>
+        <span class="lcf-line">앞으로도 하고 싶은 일 다 이뤄지고,</span>
+        <span class="lcf-line">오늘 하루만큼은 진짜 주인공처럼</span>
+        <span class="lcf-line"><em>마음껏 행복했으면 좋겠다.</em> 🎂</span>
+        <div class="lcf-sig">— 솔이 · 2026.03.23</div>
+      </div>
+    </div>
+
+    <!-- WISHES -->
+    <div class="card reveal reveal-d2">
+      <div class="sc-header"><div class="sc-tag">Wishes</div><div class="sc-num">04</div></div>
+      <div class="sc-body">
+        <div class="wish-row">
+          <div class="wish-mini"><div class="wm-num">01</div><span class="wm-icon">💪</span><div class="wm-title">항상 건강하기</div><div class="wm-sub">제일 중요해</div><div class="wm-popup">건강하게 오래오래! 💪</div></div>
+          <div class="wish-mini"><div class="wm-num">02</div><span class="wm-icon">😊</span><div class="wm-title">매일 행복하기</div><div class="wm-sub">슬픈 일은 없이</div><div class="wm-popup">매일 웃는 얼굴만! 😊</div></div>
+        </div>
+        <div class="wish-row">
+          <div class="wish-mini"><div class="wm-num">03</div><span class="wm-icon">🍀</span><div class="wm-title">하는 일 잘되기</div><div class="wm-sub">언니 응원해</div><div class="wm-popup">하는 일 다 잘 풀려라! 🍀</div></div>
+          <div class="wish-mini"><div class="wm-num">04</div><span class="wm-icon">🩷</span><div class="wm-title">내 언니로 영원히</div><div class="wm-sub">사랑해 언니</div><div class="wm-popup">언제까지나 내 언니야 🩷</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="profile-card-full reveal">
+      <div class="pf-overflow">
+        <img src="https://res.cloudinary.com/dpvcmcpc2/image/upload/v1773446122/KakaoTalk_20260314_083853325_zffpr0.jpg" alt="" class="pf-photo">
+      </div>
+      <div class="pf-body">
+        <div class="pf-name">윤정희</div>
+        <div class="pf-handle">@ 윤쩡</div>
+        <div class="pf-bio">우리언니는 내가 아는 사람들 중에 젤 착한 사람이야. 항상 사람들에게 친절을 베풀고 마음씨가 정말 좋아. 무슨 일을 하던 최선을 다하지.</div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="info-row reveal reveal-d1">
+      <div class="info-mini"><div class="im-tag2">별자리</div><div class="im-main">♈ 양자리</div><div class="im-sub">Mar 21 – Apr 19</div><div class="im-desc">열정적이고 도전적인 타고난 리더</div></div>
+      <div class="info-mini"><div class="im-tag2">탄생화</div><div class="im-main">🌸 벚꽃</div><div class="im-sub">Cherry Blossom</div><div class="im-desc">아름다움과 새로운 시작</div></div>
+    </div>
+
+    <!-- MBTI -->
+    <div class="mbti-card reveal reveal-d2">
+      <div class="mbti-trigger" onclick="revealMbti()">
+        <div class="mbti-val" id="mbti-val">?</div>
+        <div class="mbti-cta" id="mbti-cta">Tap to reveal MBTI</div>
+      </div>
+      <div class="mbti-detail" id="mbti-detail">
+        <div class="mbti-bar-row"><span class="mbl">I</span><div class="mbbg"><div class="mbfill" style="width:0%"></div></div></div>
+        <div class="mbti-bar-row"><span class="mbl">S</span><div class="mbbg"><div class="mbfill" style="width:0%"></div></div></div>
+        <div class="mbti-bar-row"><span class="mbl">F</span><div class="mbbg"><div class="mbfill" style="width:0%"></div></div></div>
+        <div class="mbti-bar-row"><span class="mbl">J</span><div class="mbbg"><div class="mbfill" style="width:0%"></div></div></div>
+        <div class="mbti-note">따뜻한 수호자 🛡️ — 배려심 깊고 책임감 넘치는 언니 그 자체!</div>
+      </div>
+    </div>
+
+    <!-- LIKES -->
+    <div class="likes-row reveal">
+      <div class="like-mini"><span class="li-icon">🔑</span><div class="li-name">키링 만들기</div><div class="li-sub">Handmade</div></div>
+      <div class="like-mini"><span class="li-icon">🖊️</span><div class="li-name">마스킹테이프</div><div class="li-sub">Stationery</div></div>
+      <div class="like-mini"><span class="li-icon">🌟</span><div class="li-name">귀여운 것들</div><div class="li-sub">Cute</div></div>
+    </div>
+
+    <!-- GALLERY -->
+    <div class="photo-big reveal" onclick="openLightbox(this)">
+      <img src="https://res.cloudinary.com/dpvcmcpc2/image/upload/v1773446125/KakaoTalk_20260314_083833312_fiw7ll.jpg" alt="">
+      <div class="photo-big-label">Gallery ✦</div>
+    </div>
+    <div class="photo-row reveal reveal-d1">
+      <div class="photo-sm" onclick="openLightbox(this)"><img src="https://res.cloudinary.com/dpvcmcpc2/image/upload/v1773446122/KakaoTalk_20260314_083845661_n49oop.jpg" alt=""></div>
+      <div class="photo-sm" onclick="openLightbox(this)"><img src="https://res.cloudinary.com/dpvcmcpc2/image/upload/v1773446122/KakaoTalk_20260314_085129921_os74yx.jpg" alt=""></div>
+    </div>
+    <div class="photo-row reveal reveal-d2">
+      <div class="photo-sm" onclick="openLightbox(this)"><img src="https://res.cloudinary.com/dpvcmcpc2/image/upload/v1773446121/KakaoTalk_20260314_083806926_vcrsyg.jpg" alt=""></div>
+      <div class="photo-sm" onclick="openLightbox(this)"><img src="https://res.cloudinary.com/dpvcmcpc2/image/upload/v1773446121/KakaoTalk_20260314_083822281_weac9i.jpg" alt=""></div>
+    </div>
+
+    <!-- MUSIC -->
+    <div class="music-card reveal">
+      <button class="mc-play" id="music-btn" onclick="toggleMusic()">▶</button>
+      <div class="mc-info">
+        <div class="mc-title">Happy Birthday to You</div>
+        <div class="mc-sub">생일 축하 노래 🎵</div>
+        <div class="mc-bar"><div class="mc-fill" id="music-bar"></div></div>
+      </div>
+      <div class="mc-note" id="music-note">🎵</div>
+    </div>
+
+    <!-- CANDLE -->
+    <div class="candle-card reveal">
+      <div class="candle-watermark">wish</div>
+      <div class="candle-tag">Make a wish</div>
+      <div id="candle-prompt">
+        <div class="candle-heading">소원을 <em>생각</em>하면서<br>촛불을 꺼보세요</div>
+        <div class="candle-sub">탭해보세요</div>
+      </div>
+      <div class="candle-wrap" id="candle-wrap" onclick="blowCandle()">
+        <div class="c-glow" id="c-glow"></div>
+        <div class="c-fw" id="c-fw"><div class="c-flame"></div><div class="c-fi"></div></div>
+        <div class="c-body"></div><div class="c-base"></div>
+      </div>
+      <div class="wish-result" id="wish-result" style="display:none">
+        <span class="wish-star">🌟</span>
+        <div class="wish-msg">윤쩡 언니의 소원이<br>모두 <em>이뤄지길</em>!<br><span>행복한 생일 보내요 🩷</span></div>
+      </div>
+    </div>
+
+    <!-- ROLLING -->
+    <div class="rolling-header reveal">
+      <div class="rh-tag">Rolling Paper</div>
+      <div class="rh-count">윤쩡 언니에게<br><span id="rolling-count">0</span>통의 편지</div>
+      <div class="rh-sub">봉투를 탭하면 편지를 읽을 수 있어요</div>
+    </div>
+    <div class="share-bar reveal reveal-d1">
+      <div class="share-lbl">🔗 친구들에게 공유하기</div>
+      <button class="share-btn" onclick="copyLink()">링크 복사</button>
+    </div>
+    <div id="letter-grid" class="letter-grid reveal reveal-d2"></div>
+    <div id="empty-state" style="display:none"><div class="empty-card"><p>아직 편지가 없어요 😢<br>rolling_guest.html 을 공유해봐요!</p></div></div>
+
+    <!-- FOOTER -->
+    <div class="footer-card reveal">
+      <div class="fc-title">Happy<br><em>Birthday</em><br>윤쩡</div>
+      <div class="fc-sub">March 23 · 2026 · From 솔이 🩷</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <div class="modal-tag">From</div>
+    <div class="modal-name" id="modal-nick"></div>
+    <div class="modal-msg" id="modal-msg"></div>
+    <div class="modal-date" id="modal-date"></div>
+  </div>
+</div>
+
+<!-- MUSIC BOTTOM -->
+<div class="music-bottom" id="music-bottom">
+  <button class="mb-play" id="music-btn-float" onclick="toggleBgMusic()">⏸</button>
+  <div class="mb-info">
+    <div class="mb-title">Happy Birthday</div>
+    <div class="mb-bar"><div class="mb-fill" id="music-bar-float"></div></div>
+  </div>
+</div>
+
+<script>
+const SHEET_URL='https://script.google.com/macros/s/AKfycbwmceqyGDIJkwfxvr5_4OaWNEI4jQXPBUWFcRdt2MVtj8G54mHr1nsL5BKhG549Uqd9FQ/exec';
+
+// ===== CLOCK =====
+function updateClock(){
+  const now=new Date();
+  const h=now.getHours().toString().padStart(2,'0');
+  const m=now.getMinutes().toString().padStart(2,'0');
+  const time=h+':'+m;
+  ['lock-time','lock-time-small','im-time'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=time;});
+}
+updateClock(); setInterval(updateClock,30000);
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const now=new Date();
+const dateEl=document.getElementById('lock-date');
+if(dateEl)dateEl.textContent=days[now.getDay()]+', '+months[now.getMonth()]+' '+now.getDate();
+
+// ===== LOCK NOTIFS =====
+const NOTIFS=[
+  {title:'솔이', msg:'언니 안녕!! 나 솔이야 🩷'},
+  {title:'솔이', msg:'언니 생일 완전 축하해!!!!'},
+  {title:'솔이', msg:'소소하게 선물 준비했어 ㅎㅎ'},
+  {title:'솔이', msg:'탭해서 열어봐!! 🎁'},
+];
+function showNotifs(){
+  const container=document.getElementById('lock-notifs');
+  NOTIFS.forEach((n,i)=>{
+    const div=document.createElement('div');
+    div.className='lock-notif';
+    div.innerHTML=`
+      <div class="ln-icon">💬</div>
+      <div class="ln-body">
+        <div class="ln-header"><span class="ln-app">Messages</span><span class="ln-time">지금</span></div>
+        <div class="ln-title">${n.title}</div>
+        <div class="ln-msg">${n.msg}</div>
+      </div>`;
+    container.appendChild(div);
+    setTimeout(()=>div.classList.add('show'), 600 + i*500);
+  });
+}
+showNotifs();
+
+// ===== IMESSAGE FLOW =====
+const MESSAGES=[
+  {type:'sent', text:'언니 안녕 !! 나 솔이야 🩷', delay:600},
+  {type:'sent', text:'벌써 언니 생일이 왔어 !!', delay:1400},
+  {type:'sent', text:'생일 너무너무 축하해 🎉🎉🎉', delay:2200},
+  {type:'typing', delay:3000, duration:1200},
+  {type:'sent', text:'언니 생일 맞아서 소소하게 뭔가 만들어봤어 ㅎㅎ', delay:4300},
+  {type:'typing', delay:5100, duration:1000},
+  {type:'sent', text:'👇 밑에 버튼 눌러봐!!', delay:6200},
+  {type:'sent', text:'🩷🩷🩷', delay:7000, big:true},
+];
+
+let imOpen=false;
+function openImessage(){
+  if(imOpen) return;
+  imOpen=true;
+  const ls=document.getElementById('lock-screen');
+  ls.style.transition='opacity 0.4s ease';
+  ls.style.opacity='0';
+  ls.style.pointerEvents='none';
+  setTimeout(()=>{
+    ls.style.display='none';
+    document.getElementById('imessage-screen').classList.add('open');
+    playMessages();
+  },400);
+}
+function backToLock(){
+  document.getElementById('imessage-screen').classList.remove('open');
+  imOpen=false;
+}
+
+function playMessages(){
+  const container=document.getElementById('im-messages');
+  let typingEl=null;
+  MESSAGES.forEach((m,idx)=>{
+    setTimeout(()=>{
+      if(m.type==='typing'){
+        typingEl=document.createElement('div');
+        typingEl.className='im-msg-row';
+        typingEl.innerHTML='<div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+        container.appendChild(typingEl);
+        setTimeout(()=>typingEl.querySelector('.typing-bubble').classList.add('show'),50);
+        setTimeout(()=>{if(typingEl&&typingEl.parentNode)typingEl.remove();},m.duration);
+      } else {
+        const row=document.createElement('div');
+        row.className='im-msg-row sent';
+        const bubble=document.createElement('div');
+        bubble.className='im-bubble sent'+(m.big?' big-msg':'');
+        bubble.textContent=m.text;
+        row.appendChild(bubble);
+        container.appendChild(row);
+        setTimeout(()=>bubble.classList.add('show'),50);
+        container.scrollTop=container.scrollHeight;
+      }
+      // show proceed button after last msg
+      if(idx===MESSAGES.length-1){
+        setTimeout(()=>{
+          const readDiv=document.createElement('div');
+          readDiv.className='im-read'; readDiv.textContent='Read';
+          container.appendChild(readDiv);
+          document.getElementById('im-proceed').classList.add('show');
+          container.scrollTop=container.scrollHeight;
+        },800);
+      }
+    }, m.delay);
+  });
+}
+
+function enterMain(){
+  document.getElementById('imessage-screen').classList.add('exit');
+  setTimeout(()=>{
+    document.getElementById('imessage-screen').style.display='none';
+    document.getElementById('main-content').classList.add('show');
+    document.getElementById('music-bottom').classList.add('show');
+    document.querySelectorAll('.reveal,.s-reveal').forEach(el=>{
+      const r=el.getBoundingClientRect();
+      if(r.top<window.innerHeight)el.classList.add('visible');
+      else io.observe(el);
+    });
+    launchConfetti();
+    setTimeout(()=>playSong(true),600);
+  },400);
+}
+
+// ===== SCROLL REVEAL =====
+const io=new IntersectionObserver(e=>{e.forEach(el=>{if(el.isIntersecting){el.target.classList.add('visible');io.unobserve(el.target);}});},{threshold:0.1});
+
+// FIXED NAV
+window.addEventListener('scroll',()=>{
+  const nav=document.getElementById('fixed-nav');
+  if(nav)nav.classList.toggle('show',window.scrollY>60);
+},{passive:true});
+
+// MBTI
+let mbtiDone=false;
+function revealMbti(){if(mbtiDone)return;mbtiDone=true;const v=document.getElementById('mbti-val');v.textContent='ISFJ';v.classList.add('on');document.getElementById('mbti-cta').textContent='따뜻한 수호자 ISFJ';const d=document.getElementById('mbti-detail');d.style.display='block';setTimeout(()=>d.querySelectorAll('.mbfill').forEach((f,i)=>f.style.width=[70,65,80,60][i]+'%'),200);}
+
+// LIGHTBOX
+function openLightbox(el){document.getElementById('lightbox-img').src=el.querySelector('img').src;document.getElementById('lightbox').classList.add('open');document.body.style.overflow='hidden';}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');document.body.style.overflow='';}
+
+// CANDLE
+let candleDone=false;
+function blowCandle(){if(candleDone)return;candleDone=true;const fw=document.getElementById('c-fw'),glow=document.getElementById('c-glow');fw.style.transition='transform 0.15s,opacity 0.4s';fw.style.transform='rotate(30deg) scaleX(0.3)';setTimeout(()=>{fw.style.opacity='0';glow.style.transition='opacity 0.5s';glow.style.opacity='0';},150);const wrap=document.getElementById('candle-wrap');for(let i=0;i<8;i++){setTimeout(()=>{const s=document.createElement('div');s.classList.add('smoke');s.style.setProperty('--dx',((Math.random()-0.5)*40)+'px');s.style.left='50%';s.style.top='-10px';s.style.marginLeft='-4px';wrap.appendChild(s);setTimeout(()=>s.remove(),1600);},i*80);}setTimeout(()=>{const p=document.getElementById('candle-prompt');p.style.transition='opacity 0.5s';p.style.opacity='0';setTimeout(()=>{p.style.display='none';document.getElementById('wish-result').style.display='block';launchConfetti();},500);},600);}
+
+// MUSIC
+let audioCtx=null,playing=false,pInt=null,pStart=0;
+const N={G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const song=[[N.G4,.75],[N.G4,.25],[N.A4,1],[N.G4,1],[N.C5,1],[N.B4,2],[N.G4,.75],[N.G4,.25],[N.A4,1],[N.G4,1],[N.D5,1],[N.C5,2],[N.G4,.75],[N.G4,.25],[N.G5,1],[N.E5,1],[N.C5,1],[N.B4,1],[N.A4,2],[N.F5,.75],[N.F5,.25],[N.E5,1],[N.C5,1],[N.D5,1],[N.C5,3]];
+const BPM=100,BEAT=60/BPM,DUR=song.reduce((a,n)=>a+n[1]*BEAT,0);
+function pn(ctx,f,t,d){if(!f)return;const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.18,t+0.02);g.gain.linearRampToValueAtTime(0.12,t+d*0.7);g.gain.linearRampToValueAtTime(0,t+d-0.04);o.start(t);o.stop(t+d);}
+function playSong(loop=false){if(audioCtx){audioCtx.close();audioCtx=null;}audioCtx=new(window.AudioContext||window.webkitAudioContext)();let t=audioCtx.currentTime+0.1;song.forEach(([f,b])=>{const d=b*BEAT;pn(audioCtx,f,t,d*0.92);t+=d;});pStart=audioCtx.currentTime+0.1;playing=true;uMUI(true);clearInterval(pInt);pInt=setInterval(()=>{if(!audioCtx)return;const e=audioCtx.currentTime-pStart;const p=Math.min((e/DUR)*100,100);['music-bar','music-bar-float'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width=p+'%';});if(e>=DUR){clearInterval(pInt);if(loop&&playing)setTimeout(()=>{if(playing)playSong(true);},300);else{playing=false;uMUI(false);}}},100);}
+function stopSong(){if(audioCtx){audioCtx.close();audioCtx=null;}clearInterval(pInt);playing=false;uMUI(false);['music-bar','music-bar-float'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.width='0%';});}
+function uMUI(p){['music-btn','music-btn-float'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=p?'⏸':'▶';});const n=document.getElementById('music-note');if(n)n.textContent=p?'🎶':'🎵';}
+function toggleMusic(){playing?stopSong():playSong(true);}
+function toggleBgMusic(){playing?stopSong():playSong(true);}
+
+// CONFETTI
+function launchConfetti(){const c=['#FF4757','#FF6B7A','#B8D8E8','#1A1A2E','#fff'];const s=['🩷','🌸','✨','⭐','🎀'];for(let i=0;i<50;i++){setTimeout(()=>{const p=document.createElement('div');if(Math.random()>0.5){p.textContent=s[Math.floor(Math.random()*s.length)];p.style.cssText=`position:fixed;font-size:${14+Math.random()*14}px;left:${Math.random()*100}vw;top:-30px;pointer-events:none;z-index:9999;animation:cF ${2+Math.random()*2}s linear forwards;background:transparent`;}else{p.classList.add('cp');p.style.left=Math.random()*100+'vw';p.style.top='-20px';p.style.background=c[Math.floor(Math.random()*c.length)];const w=5+Math.random()*8;p.style.width=w+'px';p.style.height=w+'px';p.style.animationDuration=(2+Math.random()*2)+'s';p.style.borderRadius=Math.random()>0.5?'50%':'2px';}p.style.animationDelay=(Math.random()*0.5)+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),4500);},i*35);}}
+
+// ROLLING
+const ENV={pink:{e:'🎀'},yellow:{e:'🌸'},purple:{e:'✨'},mint:{e:'🍀'},red:{e:'🩷'},blue:{e:'💫'}};
+async function loadRolling(){const g=document.getElementById('letter-grid'),e=document.getElementById('empty-state'),c=document.getElementById('rolling-count');if(!g)return;g.innerHTML='<div style="grid-column:span 2;padding:40px;text-align:center;font-size:12px;letter-spacing:3px;color:#aaa">Loading...</div>';e.style.display='none';let msgs=[];try{const r=await fetch(SHEET_URL);msgs=(await r.json()).filter(m=>m.nick&&m.msg);}catch(e){msgs=[];}c.textContent=msgs.length;g.innerHTML='';if(!msgs.length){e.style.display='block';return;}msgs.forEach(m=>{const env=ENV[m.candle]||ENV.pink;const card=document.createElement('div');card.className='letter-card-item';card.innerHTML=`<div class="lci-env" style="font-size:36px;margin-bottom:8px">${env.e}</div><div class="lci-nick">${m.nick}</div><div class="lci-date">${m.date}</div>`;card.onclick=()=>{document.getElementById('modal-nick').textContent=m.nick;document.getElementById('modal-msg').textContent=m.msg;document.getElementById('modal-date').textContent=m.date;document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';};g.appendChild(card);});}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+function copyLink(){const url=window.location.href.replace('birthday_unni.html','rolling_guest.html');navigator.clipboard.writeText(url).then(()=>{const b=document.querySelector('.share-btn');b.textContent='복사됨 ✓';setTimeout(()=>b.textContent='링크 복사',2000);}).catch(()=>alert('rolling_guest.html 파일을 공유해주세요!'));}
+const rollingIO=new IntersectionObserver(e=>{e.forEach(el=>{if(el.isIntersecting){loadRolling();rollingIO.unobserve(el.target);}});},{threshold:0.1});
+document.addEventListener('DOMContentLoaded',()=>{
+  const rs=document.getElementById('letter-grid');
+  if(rs)rollingIO.observe(rs);
+});
+
+// TYPING EFFECT
+function startTyping(){
+  const el = document.getElementById('typing-title');
+  if(!el) return;
+  el.innerHTML = '';
+  const lines = ['시스타', '윤쩡', '언니'];
+  const colors = ['', 'var(--blue)', ''];
+  let lineIdx = 0, charIdx = 0;
+  function typeNext(){
+    if(lineIdx >= lines.length){
+      const desc = document.getElementById('hero-desc');
+      if(desc) desc.style.opacity = '1';
+      return;
+    }
+    if(charIdx === 0){
+      const span = document.createElement('span');
+      span.id = 'typing-line-' + lineIdx;
+      span.style.display = 'block';
+      if(colors[lineIdx]) span.style.color = colors[lineIdx];
+      el.appendChild(span);
+    }
+    const span = document.getElementById('typing-line-' + lineIdx);
+    span.textContent += lines[lineIdx][charIdx];
+    charIdx++;
+    if(charIdx < lines[lineIdx].length){
+      setTimeout(typeNext, 100);
+    } else {
+      lineIdx++; charIdx = 0;
+      setTimeout(typeNext, 300);
+    }
+  }
+  setTimeout(typeNext, 400);
+}
+
+// COUNTDOWN
+function startCountdown(){
+  const el = document.getElementById('countdown-box');
+  if(!el) return;
+  const target = new Date('2026-03-23T00:00:00');
+  function update(){
+    const now = new Date();
+    const diff = target - now;
+    if(diff > 0){
+      const days = Math.floor(diff / (1000*60*60*24));
+      const hours = Math.floor((diff / (1000*60*60)) % 24);
+      const mins = Math.floor((diff / (1000*60)) % 60);
+      el.innerHTML = days > 0
+        ? `🎀 윤쩡 언니 생일까지 <strong style="color:var(--blue)">${days}일 ${hours}시간 ${mins}분</strong> 남았어요`
+        : `🎀 윤쩡 언니 생일까지 <strong style="color:var(--blue)">${hours}시간 ${mins}분</strong> 남았어요`;
+    } else {
+      el.innerHTML = '🎉 오늘이 바로 윤쩡 언니의 생일이에요!';
+      el.style.background = 'var(--blue)';
+      el.style.color = 'white';
+    }
+  }
+  update();
+  setInterval(update, 30000);
+}
+
+window.addEventListener('load',()=>{
+  startCountdown();
+});
+</script>
+</body>
+</html>
